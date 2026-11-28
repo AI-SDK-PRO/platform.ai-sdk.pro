@@ -36,7 +36,7 @@ export function createPlatformAuth() {
   if (!database) throw new Error("Platform database is unavailable.");
   const secureCookies = config.baseURL.startsWith("https://");
   const productionGoogleRedirect = secureCookies
-    ? process.env.GOOGLE_REDIRECT_URI?.trim() || "https://www.ai-sdk.pro/auth/platform"
+    ? process.env.GOOGLE_REDIRECT_URI?.trim() || `${config.baseURL}/api/auth/callback/google`
     : undefined;
   return betterAuth({
     appName: "ai-sdk.pro",

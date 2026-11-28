@@ -18,13 +18,29 @@ async function sanitize(response: Response) {
   } catch { return jsonError("Authentication response could not be read.", 500); }
 }
 
+function sanitizeSession(payload: unknown): Response {
+  if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+    const safePayload = { ...(payload as Record<string, unknown>) };
+    delete safePayload.token;
+    const session = safePayload.session;
+    if (session && typeof session === "object" && !Array.isArray(session)) {
+      const safeSession = { ...(session as Record<string, unknown>) };
+      delete safeSession.token;
+      safePayload.session = safeSession;
+    }
+    return Response.json(safePayload, { headers: noStoreHeaders() });
+  }
+  return Response.json(payload, { headers: noStoreHeaders() });
+}
+
 async function handle(request: Request, context: Context) {
   const path = (await context.params).all?.join("/") ?? "";
   if (!isAllowedAuthEndpoint(request.method, path)) return jsonError("Unsupported authentication operation.", 404);
   if (request.method === "POST" && !isTrustedMutationOrigin(request)) return jsonError("Invalid request origin.", 403);
   try {
     if (path === "get-session") {
-      return sanitize(await getAuth().api.getSession({ headers: request.headers, query: { disableRefresh: true }, asResponse: true }));
+      const session = await getAuth().api.getSession({ headers: request.headers, query: { disableRefresh: true } });
+      return sanitizeSession(session);
     }
     if (path === "sign-in/social") {
       let body: unknown;
