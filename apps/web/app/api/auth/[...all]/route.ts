@@ -38,6 +38,9 @@ async function handle(request: Request, context: Context) {
   if (!isAllowedAuthEndpoint(request.method, path)) return jsonError("Unsupported authentication operation.", 404);
   if (request.method === "POST" && !isTrustedMutationOrigin(request)) return jsonError("Invalid request origin.", 403);
   try {
+    if (path === "callback/google" || path === "callback/github") {
+      return await toNextJsHandler(getAuth())[request.method as "GET" | "POST"](request);
+    }
     if (path === "get-session") {
       const session = await getAuth().api.getSession({ headers: request.headers, query: { disableRefresh: true } });
       return sanitizeSession(session);
