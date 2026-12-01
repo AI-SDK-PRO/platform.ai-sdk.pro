@@ -4,14 +4,21 @@ The platform signs users in with **Google**, **GitHub**, or **email + password**
 
 Required server variables:
 
-- `NEON_DATABASE_URL`
+- `NEON_DATABASE_URL` or `DATABASE_URL` (DigitalOcean App Platform injects `DATABASE_URL` automatically when a managed Postgres database is attached; `sslmode=require` in that URL is honored without strict certificate verification because the managed cluster serves a self-signed chain)
 - `BETTER_AUTH_SECRET` (at least 32 characters)
-- `BETTER_AUTH_URL` (`http://localhost:3000` locally; `https://www.ai-sdk.pro` in production)
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
-- `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (sign-in + repository connection)
-- `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (verification and password-reset mail)
+- `BETTER_AUTH_URL` (`http://localhost:3000` locally; the site's public origin in production, e.g. `https://www.ai-sdk.pro`)
+
+Optional provider credentials (each channel activates only when its pair is set):
+
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Google sign-in)
+- `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (GitHub sign-in + repository connection)
+- `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (verification and password-reset mail; without them email sign-up and password reset return 503)
 
 ## Callback URLs to register
+
+Callback URLs are always `<BETTER_AUTH_URL>/api/auth/callback/google` and
+`<BETTER_AUTH_URL>/api/auth/callback/github` — register them for every public
+origin you run (including any DigitalOcean `*.ondigitalocean.app` deployment).
 
 Google Cloud Console (OAuth client):
 
@@ -35,3 +42,4 @@ GitHub OAuth App (Authorization callback URLs):
 ## Sessions
 
 Sessions live in the database with a 3-hour idle window (`apps/web/lib/session-policy.ts`). On HTTPS the session cookie is scoped to `ai-sdk.pro`, so `www.ai-sdk.pro` and `platform.ai-sdk.pro` share one sign-in.
+On other public hosts (for example a `*.ondigitalocean.app` deployment) the cookie stays host-scoped to the base URL instead.

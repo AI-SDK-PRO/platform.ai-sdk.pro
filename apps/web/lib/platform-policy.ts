@@ -32,6 +32,7 @@ export type PlatformConfig = {
   githubClientId: string;
   githubClientSecret: string;
   githubAppSlug: string;
+  googleConfigured: boolean;
   githubConfigured: boolean;
   emailRegistrationAvailable: boolean;
   missingConfiguration: string[];
@@ -73,8 +74,7 @@ export function getPlatformConfig(): PlatformConfig {
   if (!base) missingConfiguration.push("BETTER_AUTH_URL");
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || "";
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() || "";
-  if (!googleClientId) missingConfiguration.push("GOOGLE_CLIENT_ID");
-  if (!googleClientSecret) missingConfiguration.push("GOOGLE_CLIENT_SECRET");
+  const googleConfigured = Boolean(googleClientId && googleClientSecret);
   const rawAppSlug = process.env.GITHUB_APP_SLUG?.trim() || "ai-sdk-pro";
   const githubAppSlug = rawAppSlug
     .replace(/^https:\/\/github\.com\/apps\//i, "")
@@ -105,6 +105,7 @@ export function getPlatformConfig(): PlatformConfig {
     githubClientId: process.env.GITHUB_CLIENT_ID?.trim() || "",
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() || "",
     githubAppSlug,
+    googleConfigured,
     githubConfigured,
     emailRegistrationAvailable,
     missingConfiguration: [...new Set(missingConfiguration)],
@@ -123,6 +124,7 @@ export function platformStatus(): PlatformStatus {
   return {
     configured: config.configured,
     githubConfigured: config.githubConfigured,
+    googleConfigured: config.googleConfigured,
     emailRegistrationAvailable: config.emailRegistrationAvailable,
     missingConfiguration: config.missingConfiguration,
     githubAppInstallUrl: config.githubAppSlug

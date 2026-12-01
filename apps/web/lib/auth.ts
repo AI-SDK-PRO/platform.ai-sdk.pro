@@ -35,6 +35,16 @@ export function createPlatformAuth() {
   const database = getPlatformDb();
   if (!database) throw new Error("Platform database is unavailable.");
   const secureCookies = config.baseURL.startsWith("https://");
+  const sharedCookieDomain = (() => {
+    try {
+      const host = new URL(config.baseURL).hostname;
+      return host === "ai-sdk.pro" || host.endsWith(".ai-sdk.pro")
+        ? "ai-sdk.pro"
+        : null;
+    } catch {
+      return null;
+    }
+  })();
   const productionGoogleRedirect = secureCookies
     ? process.env.GOOGLE_REDIRECT_URI?.trim() || `${config.baseURL}/api/auth/callback/google`
     : undefined;
@@ -48,12 +58,16 @@ export function createPlatformAuth() {
       transaction: false, debugLogs: false,
     }),
     socialProviders: {
-      google: {
-        clientId: config.googleClientId,
-        clientSecret: config.googleClientSecret,
-        ...(productionGoogleRedirect ? { redirectURI: productionGoogleRedirect } : {}),
-        prompt: "select_account",
-      },
+      ...(config.googleConfigured
+        ? {
+            google: {
+              clientId: config.googleClientId,
+              clientSecret: config.googleClientSecret,
+              ...(productionGoogleRedirect ? { redirectURI: productionGoogleRedirect } : {}),
+              prompt: "select_account" as const,
+            },
+          }
+        : {}),
       ...(config.githubClientId && config.githubClientSecret
         ? {
             github: {
@@ -100,7 +114,9 @@ export function createPlatformAuth() {
         httpOnly: true, secure: secureCookies,
         sameSite: secureCookies ? "lax" : "lax", path: "/",
       },
-      ...(secureCookies ? { crossSubDomainCookies: { enabled: true, domain: "ai-sdk.pro" } } : {}),
+      ...(secureCookies && sharedCookieDomain
+        ? { crossSubDomainCookies: { enabled: true, domain: sharedCookieDomain } }
+        : {}),
     },
     trustedOrigins: trustedPlatformOrigins(config),
     logger: { disabled: true },

@@ -16,6 +16,7 @@ export interface PlatformSession {
 }
 export interface PlatformStatus {
   githubConfigured?: boolean;
+  googleConfigured?: boolean;
   emailRegistrationAvailable?: boolean;
   configured: boolean;
   missingConfiguration: string[];

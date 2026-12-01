@@ -13,46 +13,53 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("platform configuration", () => {
   it("reports setup-required variables without opening a database", () => {
-    vi.stubEnv("SUPABASE_DB_URL", "");
+    vi.stubEnv("NEON_DATABASE_URL", "");
+    vi.stubEnv("DATABASE_URL", "");
     vi.stubEnv("BETTER_AUTH_SECRET", "");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
     vi.stubEnv("GITHUB_CLIENT_ID", "");
     vi.stubEnv("GITHUB_CLIENT_SECRET", "");
     vi.stubEnv("GITHUB_APP_SLUG", "");
     expect(getPlatformConfig().configured).toBe(false);
     expect(platformStatus().missingConfiguration).toEqual(
-      expect.arrayContaining([
-        "SUPABASE_DB_URL",
-        "BETTER_AUTH_SECRET",
-        "NEXT_PUBLIC_SUPABASE_URL",
-      ])
+      expect.arrayContaining(["NEON_DATABASE_URL", "BETTER_AUTH_SECRET"])
     );
     expect(platformStatus().githubConfigured).toBe(false);
+    expect(platformStatus().googleConfigured).toBe(false);
     expect(platformStatus().emailRegistrationAvailable).toBe(false);
     expect(platformStatus().missingConfiguration).not.toContain(
       "GITHUB_CLIENT_ID"
+    );
+    expect(platformStatus().missingConfiguration).not.toContain(
+      "GOOGLE_CLIENT_ID"
     );
     expect(platformStatus().githubAppInstallUrl).toBe(
       "https://github.com/apps/ai-sdk-pro/installations/new"
     );
   });
 
-  it("enables Supabase email registration when platform config is ready unless explicitly disabled", () => {
-    vi.stubEnv("SUPABASE_DB_URL", "postgres://unit-test");
+  it("reports ready with database and secret alone, and treats social and email channels as optional", () => {
+    vi.stubEnv("NEON_DATABASE_URL", "postgres://unit-test");
     vi.stubEnv("BETTER_AUTH_SECRET", "test-only-secret-0123456789abcdef0123");
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://fixture.supabase.co");
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "fixture");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
     vi.stubEnv("GITHUB_CLIENT_ID", "");
     vi.stubEnv("GITHUB_CLIENT_SECRET", "");
     expect(getPlatformConfig().configured).toBe(true);
     expect(getPlatformConfig().githubConfigured).toBe(false);
-    expect(getPlatformConfig().emailRegistrationAvailable).toBe(true);
-
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    expect(getPlatformConfig().googleConfigured).toBe(false);
     expect(getPlatformConfig().emailRegistrationAvailable).toBe(false);
 
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://fixture.supabase.co");
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "fixture");
-    vi.stubEnv("PLATFORM_EMAIL_AUTH_ENABLED", "false");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "fixture-id");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "fixture-secret");
+    expect(getPlatformConfig().googleConfigured).toBe(true);
+
+    vi.stubEnv("RESEND_API_KEY", "fixture-key");
+    vi.stubEnv("RESEND_FROM_EMAIL", "noreply@fixture.example");
+    expect(getPlatformConfig().emailRegistrationAvailable).toBe(true);
+
+    vi.stubEnv("RESEND_API_KEY", "");
     expect(getPlatformConfig().emailRegistrationAvailable).toBe(false);
   });
 
@@ -125,13 +132,12 @@ describe("platform configuration", () => {
     expect(resolvePublicOrigin(evilReq)).toBe("https://ai-sdk.pro");
   });
 
-  it("flags non-postgres SUPABASE_DB_URL and trusts DOMAIN/PLATFORM_DOMAIN origins", async () => {
-    vi.stubEnv("SUPABASE_DB_URL", "https://not-a-postgres-url.example");
+  it("flags non-postgres NEON_DATABASE_URL and trusts DOMAIN/PLATFORM_DOMAIN origins", async () => {
+    vi.stubEnv("NEON_DATABASE_URL", "https://not-a-postgres-url.example");
+    vi.stubEnv("DATABASE_URL", "");
     vi.stubEnv("BETTER_AUTH_SECRET", "test-only-secret-0123456789abcdef0123");
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://fixture.supabase.co");
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "fixture");
     expect(platformStatus().configured).toBe(false);
-    expect(platformStatus().missingConfiguration).toContain("SUPABASE_DB_URL");
+    expect(platformStatus().missingConfiguration).toContain("NEON_DATABASE_URL");
 
     const { trustedPlatformOrigins } = await import("./platform-policy");
     vi.stubEnv("DOMAIN", "custom-vps.example");

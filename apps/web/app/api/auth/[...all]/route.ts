@@ -55,6 +55,8 @@ async function handle(request: Request, context: Context) {
         return jsonError("Only Google or GitHub sign-in is available.", 400);
       if (provider === "github" && !getPlatformConfig().githubConfigured)
         return jsonError("GitHub sign-in is not configured.", 503);
+      if (provider === "google" && !getPlatformConfig().googleConfigured)
+        return jsonError("Google sign-in is not configured.", 503);
       for (const key of ["callbackURL", "errorCallbackURL", "newUserCallbackURL"]) {
         if (input[key] === undefined) continue;
         if (typeof input[key] !== "string" || !trustedPlatformOrigins().includes(new URL(input[key] as string, request.url).origin))

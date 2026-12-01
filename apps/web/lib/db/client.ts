@@ -3,6 +3,7 @@ import "server-only";
 import postgres from "postgres";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { dbSchema } from "./schema";
+import { resolvePostgresSsl } from "../postgres-ssl";
 
 export type PlatformDatabase = PostgresJsDatabase<typeof dbSchema>;
 export type PlatformSql = ReturnType<typeof postgres>;
@@ -16,7 +17,7 @@ export function getPlatformSql(): PlatformSql | null {
   if (!url) return null;
   if (!sqlClient || databaseUrlForClient !== url) {
     if (sqlClient) void sqlClient.end({ timeout: 5 }).catch(() => {});
-    sqlClient = postgres(url, { prepare: false, max: 3, idle_timeout: 20, ssl: "verify-full" });
+    sqlClient = postgres(url, { prepare: false, max: 3, idle_timeout: 20, ssl: resolvePostgresSsl(url) });
     databaseUrlForClient = url;
     databaseClient = null;
   }
