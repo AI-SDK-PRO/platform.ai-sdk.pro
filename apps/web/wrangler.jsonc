@@ -146,10 +146,10 @@
     }
   ],
   "vars": {
-    "BETTER_AUTH_URL": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev",
-    "APP_ORIGINS": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
+    "BETTER_AUTH_URL": "https://platform-ai-sdk-pro.ai-sdk-pro.workers.dev",
+    "APP_ORIGINS": "https://platform-ai-sdk-pro.ai-sdk-pro.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
     "BYOK_ONLY": "true",
     "BLOB_UPLOADS_ENABLED": "false",
-    "PLATFORM_DEPLOY_ORIGIN": "https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev"
+    "PLATFORM_DEPLOY_ORIGIN": "https://aisdkpro-platform-api-staging.ai-sdk-pro.workers.dev"
   }
 }
