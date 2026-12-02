@@ -53,7 +53,7 @@ function walk(dir,target,prefix='') {
   if(entry.isDirectory()) { if(target===modules && !prefix && /^(?:assets|cache)$/.test(entry.name)) continue; walk(full,target,relative); continue; }
   if(!entry.isFile()) continue;
   const ext=entry.name.split('.').pop().toLowerCase();
-  if(target===modules && !/^(?:js|mjs|cjs|json|wasm|bin)$/.test(ext)) continue;
+  if(target===modules && !/^(?:js|mjs|cjs|json|wasm)$/.test(ext)) continue;
   const stat=fs.statSync(full);
   if(target===modules) { moduleBytes+=stat.size; if(++moduleCount>500||stat.size>10000000||moduleBytes>32000000) throw Error('OpenNext Worker module limits exceeded.'); target[relative]=fs.readFileSync(full).toString('base64'); }
   else { assetBytes+=stat.size; if(++assetCount>300||stat.size>2000000||assetBytes>8000000) throw Error('OpenNext asset limits exceeded.'); target[relative]=fs.readFileSync(full).toString('base64'); }
@@ -100,8 +100,8 @@ async function buildInSandbox(env, files, output, logs, target) {
     const commands = ['npm ci --ignore-scripts --no-audit --no-fund',
       target === 'nextjs' ? 'npx --yes @opennextjs/cloudflare@1.20.17 build' : 'npm run build'];
     for (const command of commands) {
-      const result = await sandbox.exec(`(ulimit -f 512 && ${command}) > /tmp/build.log 2>&1; result=$?; tail -c 48000 /tmp/build.log; exit "$result"`, {
-        cwd: root, timeout: target === 'nextjs' ? 240_000 : 150_000, env: childEnv,
+      const result = await sandbox.exec(`(ulimit -f 524288 && ${command}) > /tmp/build.log 2>&1; result=$?; tail -c 48000 /tmp/build.log; exit "$result"`, {
+        cwd: root, timeout: command.includes('opennextjs-cloudflare') ? 360_000 : target === 'nextjs' ? 240_000 : 150_000, env: childEnv,
       });
       logs.push(`$ ${command}\n${result.stdout.slice(-48_000)}`);
       if (!result.success) throw new Error(`${command} failed (exit ${result.exitCode}).`);
@@ -138,7 +138,7 @@ export class DeploymentWorkflow extends WorkflowEntrypoint {
         return claim.meta?.changes === 1 ? item : null;
       });
       if (!row) return;
-      await step.do('build pinned source', { retries: { limit: 0, delay: '1 second' }, timeout: '10 minutes' }, async () => {
+      await step.do('build pinned source', { retries: { limit: 0, delay: '1 second' }, timeout: '12 minutes' }, async () => {
         const logs = [`Building commit ${row.commit_sha}`];
         try {
           const token = await installationToken(env, row.installation_id, row.repo_id);
