@@ -83,8 +83,8 @@ export async function deployOpenNext(env, name, output, bindings) {
   for (const path of Object.keys(output.modules)) {
     if (!/^[A-Za-z0-9_][A-Za-z0-9_.@/-]*$/.test(path) || path.split('/').includes('..')) throw new Error('Invalid OpenNext module path.');
     const bytes = unb64(output.modules[path]);
-    const type = /\.(?:mjs|js|cjs)$/.test(path) ? 'application/javascript+module' :
-      /\.json$/.test(path) ? 'application/json' : 'application/wasm';
+    const type = /\.wasm$/.test(path) ? 'application/wasm' :
+      /\.json$/.test(path) ? 'application/json' : 'application/javascript+module';
     form.set(path, new Blob([bytes], { type }), path);
   }
   await cloudflare(script, env.CLOUDFLARE_DEPLOY_TOKEN, 'PUT', form);
