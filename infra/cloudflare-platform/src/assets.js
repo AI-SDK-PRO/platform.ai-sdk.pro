@@ -9,9 +9,9 @@ const types = {
   woff:'font/woff', woff2:'font/woff2', wasm:'application/wasm', webmanifest:'application/manifest+json',
 };
 const safePath = (path) => path.length <= 240 && path.split('/').every((part) => /^[A-Za-z0-9_][A-Za-z0-9_.@-]*$/.test(part) && !/^(?:node_modules|vendor|credentials|secrets?)$/i.test(part));
-export function assetType(path) {
+export function assetType(path, allowUnknown = false) {
   const extension = path.split('.').at(-1).toLowerCase();
-  return safePath(path) && Object.hasOwn(types, extension) ? types[extension] : undefined;
+  return safePath(path) ? (types[extension] ?? (allowUnknown ? 'application/octet-stream' : undefined)) : undefined;
 }
 
 export function sourceFiles(archive) {
@@ -42,6 +42,52 @@ export function normalizeAssets(files) {
   }
   if (!Object.hasOwn(accepted, 'index.html')) throw new Error('No index.html in the selected output directory.');
   return accepted;
+}
+
+export async function deployOpenNext(env, name, output, bindings) {
+  if (!output || output.kind !== 'opennext' || output.main_module !== 'worker.js' ||
+      !output.modules?.['worker.js'] || typeof output.assets !== 'object') throw new Error('Invalid OpenNext artifact.');
+  const account = `/accounts/${env.CLOUDFLARE_ACCOUNT_ID}`;
+  const script = `${account}/workers/dispatch/namespaces/${encodeURIComponent(env.DISPATCH_NAMESPACE)}/scripts/${name}`;
+  const manifest = {};
+  const assetFiles = new Map();
+  for (const [path, base64] of Object.entries(output.assets)) {
+    const type = assetType(path, true);
+    if (!type) throw new Error('Invalid OpenNext asset path.');
+    const bytes = unb64(base64);
+    const digest = (await hash(`${type}\n${base64}`)).slice(0, 32);
+    manifest[`/${path}`] = { hash: digest, size: bytes.length };
+    assetFiles.set(digest, { base64, type });
+  }
+  const session = await cloudflare(`${script}/assets-upload-session`, env.CLOUDFLARE_DEPLOY_TOKEN, 'POST', { manifest });
+  if (!session?.jwt) throw new Error('Missing OpenNext asset upload session.');
+  let completion = session.jwt;
+  for (const bucket of session.buckets ?? []) {
+    const form = new FormData();
+    for (const digest of bucket) {
+      const file = assetFiles.get(digest);
+      if (!file) throw new Error('Cloudflare returned an unknown asset hash.');
+      form.set(digest, new Blob([unb64(file.base64)], { type: file.type }), digest);
+    }
+    const result = await cloudflare(`${account}/workers/assets/upload?base64=true`, session.jwt, 'POST', form);
+    if (result?.jwt) completion = result.jwt;
+  }
+  const form = new FormData();
+  form.set('metadata', new Blob([JSON.stringify({
+    main_module: output.main_module,
+    compatibility_date: '2026-12-02',
+    compatibility_flags: ['nodejs_compat'],
+    assets: { jwt: completion, config: { html_handling: 'none', not_found_handling: 'none', run_worker_first: true } },
+    bindings: [...bindings, { name: 'ASSETS', type: 'assets' }],
+  })], { type: 'application/json' }), 'metadata.json');
+  for (const path of Object.keys(output.modules)) {
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_.@/-]*$/.test(path) || path.split('/').includes('..')) throw new Error('Invalid OpenNext module path.');
+    const bytes = unb64(output.modules[path]);
+    const type = /\.(?:mjs|js|cjs)$/.test(path) ? 'application/javascript+module' :
+      /\.json$/.test(path) ? 'application/json' : 'application/wasm';
+    form.set(path, new Blob([bytes], { type }), path);
+  }
+  await cloudflare(script, env.CLOUDFLARE_DEPLOY_TOKEN, 'PUT', form);
 }
 
 export async function deployAssets(env, name, artifacts, bindings) {
