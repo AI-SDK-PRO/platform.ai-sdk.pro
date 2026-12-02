@@ -9,6 +9,6 @@
   "observability": {"enabled": true, "traces": {"enabled": true, "head_sampling_rate": 0.1}},
   "dispatch_namespaces": [{"binding": "TENANTS", "namespace": "check-out_dispatch"}],
   "d1_databases": [{"binding": "DB", "database_name": "porgrass_ai-sdk-pro", "database_id": "65a602fa-5863-40e1-bd1e-2bcd8a2e6cb9"}],
-  "kv_namespaces": [{"binding": "ROUTES", "id": "REPLACE_WITH_NEW_ACCOUNT_KV_NAMESPACE_ID"}],
+  "kv_namespaces": [{"binding": "ROUTES", "id": "ade5b8f5d1694d00a33f49e50277550c"}],
   "vars": {"PROJECT_DOMAIN": "ai-sdk.pro"}
 }

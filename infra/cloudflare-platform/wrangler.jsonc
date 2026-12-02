@@ -10,7 +10,7 @@
   "observability": {"enabled": true, "traces": {"enabled": true, "head_sampling_rate": 0.1}},
   "assets": {"directory": "./dashboard", "binding": "DASHBOARD", "run_worker_first": true},
   "d1_databases": [{"binding": "DB", "database_name": "porgrass_ai-sdk-pro", "database_id": "65a602fa-5863-40e1-bd1e-2bcd8a2e6cb9", "migrations_dir": "./migrations"}],
-  "kv_namespaces": [{"binding": "ROUTES", "id": "REPLACE_WITH_NEW_ACCOUNT_KV_NAMESPACE_ID"}],
+  "kv_namespaces": [{"binding": "ROUTES", "id": "ade5b8f5d1694d00a33f49e50277550c"}],
   "r2_buckets": [{"binding": "BUILD_DATA", "bucket_name": "bugget"}],
   "queues": {
     "producers": [{"binding": "DEPLOY_QUEUE", "queue": "queuesc"}],
@@ -23,9 +23,9 @@
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["BuildSandbox"]}],
   "vars": {
     "API_ORIGIN": "https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev",
-    "PLATFORM_ORIGINS": "https://aisdkpro-web-staging.sdkbank-815.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
-    "WORKSPACE_ORIGIN": "https://aisdkpro-web-staging.sdkbank-815.workers.dev",
-    "WORKSPACE_WEB_ORIGIN": "https://aisdkpro-web-staging.sdkbank-815.workers.dev",
+    "PLATFORM_ORIGINS": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
+    "WORKSPACE_ORIGIN": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev",
+    "WORKSPACE_WEB_ORIGIN": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev",
     "PROJECT_DOMAIN": "ai-sdk.pro",
     "CLOUDFLARE_ACCOUNT_ID": "81586cba2b970316c2e48877328f9e0d",
     "DISPATCH_NAMESPACE": "check-out_dispatch",

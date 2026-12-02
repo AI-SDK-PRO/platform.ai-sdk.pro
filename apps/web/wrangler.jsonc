@@ -1,9 +1,9 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "account_id": "81586cba2b970316c2e48877328f9e0d",
-  "name": "aisdkpro-web-staging",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-11-19",
+  "name": "platform-ai-sdk-pro",
+  "main": "./cloudflare-worker.mjs",
+  "compatibility_date": "2026-12-02",
   "compatibility_flags": [
     "nodejs_compat"
   ],
@@ -16,9 +16,138 @@
   "observability": {
     "enabled": true
   },
+  "unsafe": {
+    "bindings": [
+      {
+        "name": "ai_earch_binding",
+        "type": "ai_search",
+        "instance_name": "ai-sdk-pro"
+      },
+      {
+        "name": "ai-sdk-pro",
+        "type": "ai_search",
+        "instance_name": "ai-sdk-pro"
+      },
+      {
+        "name": "container_sdk_pro",
+        "type": "service",
+        "service": "container",
+        "environment": "production",
+        "entrypoint": "MyContainer"
+      },
+      {
+        "name": "service_binding",
+        "type": "service",
+        "service": "platform-ai-sdk-pro",
+        "environment": "production"
+      }
+    ]
+  },
+  "ai": {
+    "binding": "ai_sdk_pro_binding"
+  },
+  "browser": {
+    "binding": "browser_run_binding"
+  },
+  "dispatch_namespaces": [
+    {
+      "binding": "dispatch_namespace-check-out_dispatch",
+      "namespace": "check-out_dispatch",
+      "outbound": {
+        "service": "platform-ai-sdk-pro",
+        "parameters": []
+      }
+    }
+  ],
+  "send_email": [
+    {
+      "name": "email_service_binding"
+    }
+  ],
+  "flagship": [
+    {
+      "binding": "flags-sdk_pro",
+      "app_id": "1d37aadf-4bb9-473c-90dd-a43141a67b2b"
+    }
+  ],
+  "images": {
+    "binding": "Images_binding"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "kv_ai-sdk-pro",
+      "id": "ade5b8f5d1694d00a33f49e50277550c"
+    }
+  ],
+  "media": {
+    "binding": "media_binding"
+  },
+  "version_metadata": {
+    "binding": "metadata_binding"
+  },
+  "vpc_services": [
+    {
+      "binding": "platform-ai-sdk-pro",
+      "service_id": "01a2320e-32fa-70d0-9a3b-352df3b59cdb"
+    },
+    {
+      "binding": "vpc_service_binding",
+      "service_id": "01a2320e-32fa-70d0-9a3b-352df3b59cdb"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "porgrass_ai-sdk-pro",
+      "database_name": "porgrass_ai-sdk-pro",
+      "database_id": "65a602fa-5863-40e1-bd1e-2bcd8a2e6cb9"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "queue_binding",
+        "queue": "queuesc"
+      }
+    ]
+  },
+  "r2_buckets": [
+    {
+      "binding": "R2.ai-sdk.pro",
+      "bucket_name": "bugget"
+    }
+  ],
+  "stream": {
+    "binding": "stream_binding"
+  },
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "81586001",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    },
+    {
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "81586002",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "CHAT_RATE_LIMITER",
+      "namespace_id": "81586003",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ],
   "vars": {
-    "BETTER_AUTH_URL": "https://aisdkpro-web-staging.sdkbank-815.workers.dev",
-    "APP_ORIGINS": "https://aisdkpro-web-staging.sdkbank-815.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
+    "BETTER_AUTH_URL": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev",
+    "APP_ORIGINS": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
     "BYOK_ONLY": "true",
     "BLOB_UPLOADS_ENABLED": "false",
     "PLATFORM_DEPLOY_ORIGIN": "https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev"
