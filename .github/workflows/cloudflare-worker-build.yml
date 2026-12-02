@@ -2,6 +2,8 @@ name: Cloudflare Worker build (no deployment)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [cloudflare-platform-ai-sdk-pro-ratelimit]
   pull_request:
     branches: [main]
     paths:
@@ -11,7 +13,14 @@ on:
       - "package.json"
       - "bun.lock"
       - "package-lock.json"
+      - "infra/cloudflare-platform/src/**"
+      - "infra/cloudflare-platform/wrangler.jsonc"
+      - "infra/cloudflare-platform/package.json"
       - ".github/workflows/cloudflare-worker-build.yml"
+
+concurrency:
+  group: cloudflare-worker-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -28,10 +37,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install workspace dependencies (non-frozen until lockfile is regenerated)
-        run: bun install --no-frozen-lockfile
+      - name: Install workspace dependencies without rewriting the lockfile
+        run: bun install --no-save
       - name: Build Next.js for Cloudflare Workers
-        run: npm run cloudflare:build
+        run: bun run cloudflare:build
       - name: Validate Cloudflare Worker bundle without deploying
         working-directory: apps/web
         run: npx wrangler deploy --dry-run

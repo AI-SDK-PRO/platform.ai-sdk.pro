@@ -14,7 +14,7 @@
   "r2_buckets": [{"binding": "BUILD_DATA", "bucket_name": "bugget"}],
   "queues": {
     "producers": [{"binding": "DEPLOY_QUEUE", "queue": "queuesc"}],
-    "consumers": [{"queue": "queuesc", "max_batch_size": 5, "max_retries": 5, "dead_letter_queue": "aisdkpro-platform-staging-dead"}]
+    "consumers": [{"queue": "queuesc", "max_batch_size": 1, "max_concurrency": 2, "max_retries": 3, "dead_letter_queue": "aisdkpro-platform-staging-dead"}]
   },
   "workflows": [{"binding": "DEPLOYMENT", "name": "aisdkpro-platform-staging-deployment", "class_name": "DeploymentWorkflow"}],
   "triggers": {"crons": ["*/5 * * * *"]},
@@ -31,7 +31,7 @@
     "DISPATCH_NAMESPACE": "check-out_dispatch",
     "GITHUB_APP_SLUG": "ai-sdk-pro",
     "GITHUB_CLIENT_ID": "Iv23liL0Mb8HQeuqbTgE",
-    "FRAMEWORK_BUILDS": "disabled",
+    "FRAMEWORK_BUILDS": "enabled",
     "PLATFORM_BRIDGE_ENABLED": "false",
     "PROJECT_ROUTING_READY": "false",
     "PUBLIC_DEPLOY_ENABLED": "false",
