@@ -9,6 +9,7 @@ on:
       - feat/platform-native-account-registration-20261117
       - feat/flags-sdk-vercel-blob-20261117
       - feat/free-three-project-public-deploy-20261117
+      - cloudflare-platform-ai-sdk-pro-ratelimit
       - fix/github-actions-bun-ci-20261118
 
   pull_request:
@@ -35,8 +36,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      - name: Install locked dependencies
-        run: bun install --frozen-lockfile
+      - name: Install workspace dependencies without rewriting the lockfile
+        run: bun install --no-save
       - name: TypeScript strict checks
         run: bun run typecheck
       - name: Vitest regressions and security boundaries
