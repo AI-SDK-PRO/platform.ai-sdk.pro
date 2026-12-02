@@ -1,34 +1,28 @@
-# Cloudflare Workers Builds: platform API
+# Cloudflare manual deployment settings
 
-This repository contains a Next.js application for VPS and separate Cloudflare Workers. Deploy the platform Worker from its own directory; the root `build` script builds the VPS web app and is not a Cloudflare Worker build command.
+This repository uses separate deployables. The app preview and the optional Git deploy platform are not deployed together.
 
-Use these settings for the existing platform API Worker:
+## Main Next.js web app
+
+Deploy from the repository root using the commands in [NEW-ACCOUNT-DEPLOY.md](./NEW-ACCOUNT-DEPLOY.md). Target Worker: `aisdkpro-web-staging` in the new account. Its workers.dev URL is isolated; do not attach production domains during the initial deploy.
+
+## Optional platform API and dispatcher
 
 | Setting | Value |
 | --- | --- |
-| Repository | `z-ey3eiei/platform.ai-sdk.pro` |
-| Production branch | `main` |
+| Repository | `AI-SDK-PRO/platform.ai-sdk.pro` |
+| Branch | `cloudflare-new-account-manual-deploy` |
 | Root directory | `infra/cloudflare-platform` |
-| Build command | Leave empty; Wrangler bundles the Worker during deploy |
-| Deploy command | `npx wrangler deploy --config wrangler.jsonc` |
-| Worker name | `aisdkpro-platform-api-staging` (must match `wrangler.jsonc`) |
+| Build command | Leave empty; Wrangler bundles the Worker |
+| API deploy command | `npx wrangler deploy --config wrangler.jsonc` |
+| Dispatcher deploy command | `npx wrangler deploy --config wrangler.dispatch.jsonc` |
+| API Worker | `aisdkpro-platform-api-staging` |
+| Dispatcher Worker | `aisdkpro-platform-dispatch-staging` |
 
-This directory has its own `package.json` and npm `package-lock.json`. It does not need the root Next.js build. Keep all existing bindings and secrets attached to the intended Worker. This command deploys the platform API, Workflow and configured sandbox bindings; it does not deploy the separate dispatch Worker or the keyless-agent Worker.
+Before deploying the API/dispatcher, create a KV namespace and the dead-letter queue described in the new-account guide, then replace the KV placeholder in both Wrangler configs. Configure secrets directly in Cloudflare. Do not commit credentials.
 
-The API Worker proxies `platform.ai-sdk.pro` application requests to the VPS origin configured in `WORKSPACE_WEB_ORIGIN`. Deploying this Worker does not update the Next.js app on VPS. The Firebase login UI and server session routes are part of that VPS application.
+No automatic deployment is configured by this guide. The previous account instructions in [ASSEMBLY-STATE.md](./ASSEMBLY-STATE.md) are historical and do not describe the target account.
 
-## Frozen Bun lockfile failure at repository root
+## Database note
 
-The root `bun.lock` must be regenerated whenever any root workspace `package.json` changes. Refresh it with Bun 1.4.4:
-
-```sh
-bun install --lockfile-only --ignore-scripts
-```
-
-Confirm the lockfile is accepted without executing dependency scripts or a test suite:
-
-```sh
-bun install --frozen-lockfile --lockfile-only --ignore-scripts
-```
-
-Commit `bun.lock` together with the dependency change. This repairs the dependency installation error; the Worker settings above also avoid attempting to deploy the VPS application from the repository root.
+The app's Better Auth and application data still use Neon PostgreSQL through `NEON_DATABASE_URL`. The new account's D1 database is for platform metadata only. This branch does not migrate the app database.
