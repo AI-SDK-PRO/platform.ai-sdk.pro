@@ -17,7 +17,7 @@ test('OpenNext upload sends the Worker module, assets manifest, and bindings', a
     requests.push({ url: String(url), init });
     if (requests.length === 1) {
       const manifest = JSON.parse(init.body).manifest;
-      return Response.json({ success: true, result: { jwt: 'asset-jwt', buckets: Object.keys(manifest) } });
+      return Response.json({ success: true, result: { jwt: 'asset-jwt', buckets: [Object.values(manifest).map(({ hash }) => hash)] } });
     }
     if (requests.length === 2) return Response.json({ success: true, result: { jwt: 'asset-uploaded' } });
     return Response.json({ success: true, result: { id: 'worker-id' } });
