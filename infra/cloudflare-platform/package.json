@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/api.js && node --check src/pipeline.js && node --check src/dispatch.js && node --check dashboard/dashboard.js",
+    "check": "node --check src/api.js && node --check src/pipeline.js && node --check src/assets.js && node --check src/dispatch.js && node --check dashboard/dashboard.js",
     "dry-run": "wrangler deploy --dry-run --config wrangler.jsonc && wrangler deploy --dry-run --config wrangler.dispatch.jsonc"
   },
   "dependencies": {
