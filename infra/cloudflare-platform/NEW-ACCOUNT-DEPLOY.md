@@ -1,73 +1,60 @@
-# Deploy to the new Cloudflare account manually
+# Deploy the platform worker manually
 
-This branch prepares the repository for the new Cloudflare account. It does **not** deploy, change production DNS, or stop the current DigitalOcean app.
-
-## Target account and existing resources
-
-Cloudflare account: `sdkbank-815` (`81586cba2b970316c2e48877328f9e0d`)  
+Branch: `cloudflare-platform-ai-sdk-pro-ratelimit`  
+Account: `sdkbank-815` (`81586cba2b970316c2e48877328f9e0d`)  
 Zone: `ai-sdk.pro` (`658ad4c9523720b80138974f3782928f`)
 
-| Purpose | Existing resource | Value |
-| --- | --- | --- |
-| Main web preview | Worker to be created on first deploy | `aisdkpro-web-staging` |
-| Platform API preview | Worker to be created on first deploy | `aisdkpro-platform-api-staging` |
-| Dispatch | Workers for Platforms namespace | `check-out_dispatch` |
-| Metadata | D1 database | `porgrass_ai-sdk-pro` (`65a602fa-5863-40e1-bd1e-2bcd8a2e6cb9`) |
-| Build artifacts | R2 bucket | `bugget` |
-| Deploy events | Queue | `queuesc` |
-| Route lookup | KV namespace | **Not created yet** |
-| Dead-letter queue | Queue | **Not created yet** |
+This branch updates the repository configuration only. It does not deploy, merge to `main`, change production DNS, or stop the DigitalOcean app. The configured Wrangler file for the web app is `apps/web/wrangler.jsonc`; there is no separate `wrangler.toml` for this app.
 
-Preview URLs:
-- Web: `https://aisdkpro-web-staging.sdkbank-815.workers.dev`
-- API: `https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev`
+## Worker and bound resources
 
-The Wrangler files contain a deliberate KV placeholder. Before deploying the platform API/dispatcher, create a KV namespace in this account and replace `REPLACE_WITH_NEW_ACCOUNT_KV_NAMESPACE_ID` in both `infra/cloudflare-platform/wrangler.jsonc` and `infra/cloudflare-platform/wrangler.dispatch.jsonc`. Also create the dead-letter queue named `aisdkpro-platform-staging-dead`. Do not create duplicates of the existing D1, R2, queue, or dispatch namespace.
+| Purpose | Name / binding |
+| --- | --- |
+| Main Next.js Worker | `platform-ai-sdk-pro` |
+| Preview URL | `https://platform-ai-sdk-pro.sdkbank-815.workers.dev` |
+| Platform API Worker | `aisdkpro-platform-api-staging` |
+| Dispatch namespace | `check-out_dispatch` |
+| D1 | `porgrass_ai-sdk-pro` |
+| KV routes | `ade5b8f5d1694d00a33f49e50277550c` |
+| R2 | `bugget` |
+| Queue | `queuesc` |
+| Rate limits | `API_RATE_LIMITER`, `AUTH_RATE_LIMITER`, `CHAT_RATE_LIMITER` |
 
-## 1. Deploy the main web app preview
+The main Worker's Wrangler config contains the bindings you supplied (AI Search, AI, Browser, Containers/service, dispatch, email, Flags, Images, KV, Media, version metadata, VPC, D1, Queue, R2, Stream) and the three rate-limit bindings. The API and dispatcher configs reuse the supplied KV namespace with the binding names their code expects.
 
-From the repository root, with Node.js 22 and Bun available:
+## Rate limit behavior
 
-```bash
-bun install --no-frozen-lockfile
-npm run cloudflare:build
-npm run cf:dry-run --workspace=apps/web
-npm run cloudflare:deploy
-```
+A custom outer Worker applies limits before the Next.js/OpenNext handler, only for `/api/*` requests. It does not rate-limit pages, static assets, or OAuth redirects.
 
-This deploys the Next.js app to the isolated `aisdkpro-web-staging` Worker. It does not add `ai-sdk.pro` or `www.ai-sdk.pro` as routes.
+| API group | Default limit | Key |
+| --- | ---: | --- |
+| Other API routes | 120 requests per 60 seconds | Cloudflare client IP |
+| `/api/auth/*` | 10 requests per 60 seconds | Cloudflare client IP |
+| `/api/chat/*` | 30 requests per 60 seconds | Cloudflare client IP |
 
-Set the Worker runtime variables/secrets in Cloudflare before checking login. The app still expects `NEON_DATABASE_URL` for its Better Auth/Postgres data, plus `BETTER_AUTH_SECRET`, Google OAuth credentials and any enabled app credentials. Register the callback URI that the deployed app actually uses. The code can use `GOOGLE_REDIRECT_URI`; otherwise Better Auth uses its callback path under the configured `BETTER_AUTH_URL`. For GitHub login/repository access, register the callback path expected by the app. Do not paste secret values into GitHub.
+These use namespace IDs `81586001`–`81586003`. Cloudflare's Workers Rate Limiting API is approximate per Cloudflare location; it is not a strict global quota. The app fails open if a rate-limit check errors, to avoid taking the site offline. The thresholds can be adjusted in `apps/web/wrangler.jsonc` and the wrapper in `apps/web/cloudflare-worker.mjs`.
 
-## 2. Deploy the platform API and dispatcher (optional platform feature)
+## Configure Cloudflare Workers Builds
 
-The site preview can be deployed and reviewed independently. If you also want the in-repo Git deploy platform, first complete the missing KV and dead-letter queue setup above. Then:
+In the Git connection settings, choose branch `cloudflare-platform-ai-sdk-pro-ratelimit`. In the build form use:
 
-```bash
-cd infra/cloudflare-platform
-npm ci
-npm run check
-npm run dry-run
-npx wrangler d1 migrations apply DB --config wrangler.jsonc --remote
-npx wrangler deploy --config wrangler.jsonc
-npx wrangler deploy --config wrangler.dispatch.jsonc
-```
+| Setting | Value |
+| --- | --- |
+| Worker/project name | `platform-ai-sdk-pro` |
+| Root directory | `/` |
+| Build command | `npm run cloudflare:build` |
+| Deploy command | `npm run cf:deploy --workspace=apps/web` |
+| Preview command | `npm run cf:preview --workspace=apps/web` |
 
-The D1 database is currently empty. Apply its migrations once to that database. The API/dispatcher need their Worker secrets configured in Cloudflare, including `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GITHUB_WEBHOOK_SECRET`, `ENCRYPTION_KEY`, `CLOUDFLARE_DEPLOY_TOKEN`, and `PLATFORM_BRIDGE_SECRET`. Enter these through Wrangler's interactive secret prompts or the Cloudflare dashboard; never commit them. Keep the feature gates `PLATFORM_BRIDGE_ENABLED`, `PROJECT_ROUTING_READY`, and `PUBLIC_DEPLOY_ENABLED` disabled until you have completed your own smoke checks and routing setup.
+Cloudflare Workers Builds may automatically build and deploy commits pushed to the selected production branch. Disable Preview builds if you do not want other branches to create previews. The Worker has `workers_dev` enabled and no production custom-domain route in this config.
 
-GitHub App staging URLs, if using the platform API:
-- Callback: `https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev/auth/github/callback`
-- Webhook: `https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev/api/github/webhook`
+## App runtime configuration
 
-## Important: database is still external
+Set runtime secrets in Cloudflare, not GitHub: `NEON_DATABASE_URL`, `BETTER_AUTH_SECRET`, Google OAuth credentials and any other enabled backend credentials. The web app's Better Auth/Postgres data still uses Neon; this branch does not migrate it to D1. For Google OAuth, register the callback used by the deployed app/config. Keep production callbacks for the later domain cutover.
 
-This repository change updates Cloudflare Worker/resource targeting. It does **not** migrate Better Auth or the web app's application data off Neon. `NEON_DATABASE_URL` remains required by the current application code. The platform D1 database above is for deployment-platform metadata and does not replace the app's Neon database.
+## Deploy and cut over
 
-## Safe cutover order
-
-1. Deploy and review the workers.dev preview.
-2. Confirm pages, API, Google sign-in, GitHub connection and database behavior.
-3. Only after that, add the production custom domains/routes yourself and verify them.
-4. Keep the DigitalOcean app running until the Cloudflare version and domain cutover are confirmed.
-
-No production domain route or DNS change is included in this branch.
+1. Deploy this branch to the Worker preview and review its Workers Builds logs.
+2. Configure runtime secrets and verify login, chat and API behavior.
+3. Add `ai-sdk.pro` and `www.ai-sdk.pro` only after the preview is verified.
+4. Keep the DigitalOcean app online until you verify Cloudflare and complete your own DNS cutover.
