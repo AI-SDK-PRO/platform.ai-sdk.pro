@@ -1,23 +1,20 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "platform-ai-sdk-pro",
+  "account_id": "81586cba2b970316c2e48877328f9e0d",
+  "name": "aisdkpro-platform-api-staging",
   "main": "src/api.js",
   "compatibility_date": "2026-11-16",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": false,
-  "preview_urls": false,
+  "workers_dev": true,
+  "preview_urls": true,
   "observability": {"enabled": true, "traces": {"enabled": true, "head_sampling_rate": 0.1}},
-  "routes": [
-    {"pattern": "deploy-staging.ai-sdk.pro", "custom_domain": true},
-    {"pattern": "platform.ai-sdk.pro", "custom_domain": true}
-  ],
   "assets": {"directory": "./dashboard", "binding": "DASHBOARD", "run_worker_first": true},
-  "d1_databases": [{"binding": "DB", "database_name": "aisdkpro-platform-staging", "database_id": "69978225-4049-47f6-b761-b402b73cdda3", "migrations_dir": "./migrations"}],
-  "kv_namespaces": [{"binding": "ROUTES", "id": "758c9c8189e14c96978c9ea8d9b9bf94"}],
-  "r2_buckets": [{"binding": "BUILD_DATA", "bucket_name": "aisdkpro-platform-staging-builds"}],
+  "d1_databases": [{"binding": "DB", "database_name": "porgrass_ai-sdk-pro", "database_id": "65a602fa-5863-40e1-bd1e-2bcd8a2e6cb9", "migrations_dir": "./migrations"}],
+  "kv_namespaces": [{"binding": "ROUTES", "id": "REPLACE_WITH_NEW_ACCOUNT_KV_NAMESPACE_ID"}],
+  "r2_buckets": [{"binding": "BUILD_DATA", "bucket_name": "bugget"}],
   "queues": {
-    "producers": [{"binding": "DEPLOY_QUEUE", "queue": "aisdkpro-platform-staging-deploy"}],
-    "consumers": [{"queue": "aisdkpro-platform-staging-deploy", "max_batch_size": 5, "max_retries": 5, "dead_letter_queue": "aisdkpro-platform-staging-dead"}]
+    "producers": [{"binding": "DEPLOY_QUEUE", "queue": "queuesc"}],
+    "consumers": [{"queue": "queuesc", "max_batch_size": 5, "max_retries": 5, "dead_letter_queue": "aisdkpro-platform-staging-dead"}]
   },
   "workflows": [{"binding": "DEPLOYMENT", "name": "aisdkpro-platform-staging-deployment", "class_name": "DeploymentWorkflow"}],
   "triggers": {"crons": ["*/5 * * * *"]},
@@ -25,13 +22,13 @@
   "durable_objects": {"bindings": [{"name": "BUILD_SANDBOX", "class_name": "BuildSandbox"}]},
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["BuildSandbox"]}],
   "vars": {
-    "API_ORIGIN": "https://deploy-staging.ai-sdk.pro",
-    "PLATFORM_ORIGINS": "https://platform.ai-sdk.pro",
-    "WORKSPACE_ORIGIN": "https://platform.ai-sdk.pro",
-    "WORKSPACE_WEB_ORIGIN": "https://staging.ai-sdk.pro",
+    "API_ORIGIN": "https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev",
+    "PLATFORM_ORIGINS": "https://aisdkpro-web-staging.sdkbank-815.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
+    "WORKSPACE_ORIGIN": "https://aisdkpro-web-staging.sdkbank-815.workers.dev",
+    "WORKSPACE_WEB_ORIGIN": "https://aisdkpro-web-staging.sdkbank-815.workers.dev",
     "PROJECT_DOMAIN": "ai-sdk.pro",
-    "CLOUDFLARE_ACCOUNT_ID": "2d92bd5b25768fa9093d6adc0a8887fc",
-    "DISPATCH_NAMESPACE": "aisdkpro-platform-staging",
+    "CLOUDFLARE_ACCOUNT_ID": "81586cba2b970316c2e48877328f9e0d",
+    "DISPATCH_NAMESPACE": "check-out_dispatch",
     "GITHUB_APP_SLUG": "ai-sdk-pro",
     "GITHUB_CLIENT_ID": "Iv23liL0Mb8HQeuqbTgE",
     "FRAMEWORK_BUILDS": "disabled",
@@ -39,7 +36,7 @@
     "PROJECT_ROUTING_READY": "false",
     "PUBLIC_DEPLOY_ENABLED": "false",
     "BETA_GITHUB_IDS": "312459747",
-    "SAAS_ZONE_ID": "",
+    "SAAS_ZONE_ID": "658ad4c9523720b80138974f3782928f",
     "SAAS_CNAME_TARGET": ""
   }
 }
