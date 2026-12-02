@@ -67,7 +67,7 @@ export async function deployOpenNext(env, name, output, bindings) {
     for (const digest of bucket) {
       const file = assetFiles.get(digest);
       if (!file) throw new Error('Cloudflare returned an unknown asset hash.');
-      form.set(digest, new Blob([unb64(file.base64)], { type: file.type }), digest);
+      form.set(digest, new Blob([file.base64], { type: file.type }), digest);
     }
     const result = await cloudflare(`${account}/workers/assets/upload?base64=true`, session.jwt, 'POST', form);
     if (result?.jwt) completion = result.jwt;
