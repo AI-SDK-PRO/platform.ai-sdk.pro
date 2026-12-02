@@ -18,11 +18,11 @@ Zone: `ai-sdk.pro` (`658ad4c9523720b80138974f3782928f`)
 | Route lookup | KV namespace | **Not created yet** |
 | Dead-letter queue | Queue | **Not created yet** |
 
-The deployment preview URLs are:
+Preview URLs:
 - Web: `https://aisdkpro-web-staging.sdkbank-815.workers.dev`
 - API: `https://aisdkpro-platform-api-staging.sdkbank-815.workers.dev`
 
-The Wrangler files contain a deliberate KV placeholder. Before deploying, create a KV namespace in this account, then replace `REPLACE_WITH_NEW_ACCOUNT_KV_NAMESPACE_ID` in both `apps/web/wrangler.jsonc`? No: replace it in `infra/cloudflare-platform/wrangler.jsonc` and `infra/cloudflare-platform/wrangler.dispatch.jsonc`. Also create the dead-letter queue named `aisdkpro-platform-staging-dead`. Do not create duplicates of the existing D1, R2, queue, or dispatch namespace.
+The Wrangler files contain a deliberate KV placeholder. Before deploying the platform API/dispatcher, create a KV namespace in this account and replace `REPLACE_WITH_NEW_ACCOUNT_KV_NAMESPACE_ID` in both `infra/cloudflare-platform/wrangler.jsonc` and `infra/cloudflare-platform/wrangler.dispatch.jsonc`. Also create the dead-letter queue named `aisdkpro-platform-staging-dead`. Do not create duplicates of the existing D1, R2, queue, or dispatch namespace.
 
 ## 1. Deploy the main web app preview
 
