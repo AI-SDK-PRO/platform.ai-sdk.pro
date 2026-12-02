@@ -45,7 +45,7 @@ test('OpenNext upload sends the Worker module, assets manifest, and bindings', a
     assert.deepEqual(metadata.compatibility_flags, ['nodejs_compat']);
     assert.deepEqual(metadata.bindings.map(({ name }) => name), ['API_KEY', 'ASSETS']);
     assert.equal((await form.get('worker.js').text()), 'export default {};');
-    assert.equal(form.get('_next/static/chunk.js').type, 'text/javascript');
+    assert.equal(uploadedAssets.get(digest).type, 'text/javascript');
   } finally {
     globalThis.fetch = originalFetch;
   }
