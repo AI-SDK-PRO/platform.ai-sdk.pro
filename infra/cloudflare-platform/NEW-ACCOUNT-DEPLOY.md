@@ -2,7 +2,8 @@
 
 Branch: `cloudflare-platform-ai-sdk-pro-ratelimit`  
 Account: `sdkbank-815` (`81586cba2b970316c2e48877328f9e0d`)  
-Zone: `ai-sdk.pro` (`658ad4c9523720b80138974f3782928f`)
+Zone: `ai-sdk.pro` (`658ad4c9523720b80138974f3782928f`)  
+Workers.dev subdomain: `ai-sdk-pro`
 
 This branch updates the repository configuration only. It does not deploy, merge to `main`, change production DNS, or stop the DigitalOcean app. The configured Wrangler file for the web app is `apps/web/wrangler.jsonc`; there is no separate `wrangler.toml` for this app.
 
@@ -11,7 +12,7 @@ This branch updates the repository configuration only. It does not deploy, merge
 | Purpose | Name / binding |
 | --- | --- |
 | Main Next.js Worker | `platform-ai-sdk-pro` |
-| Preview URL | `https://platform-ai-sdk-pro.sdkbank-815.workers.dev` |
+| Preview URL | `https://platform-ai-sdk-pro.ai-sdk-pro.workers.dev` |
 | Platform API Worker | `aisdkpro-platform-api-staging` |
 | Dispatch namespace | `check-out_dispatch` |
 | D1 | `porgrass_ai-sdk-pro` |
