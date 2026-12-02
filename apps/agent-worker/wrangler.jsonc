@@ -18,6 +18,6 @@
     { "tag": "keyless-v1", "new_sqlite_classes": ["ChatAgent", "BudgetCoordinator"] }
   ],
   "vars": {
-    "ALLOWED_ORIGINS": "https://platform-ai-sdk-pro.sdkbank-815.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro,http://localhost:3000"
+    "ALLOWED_ORIGINS": "https://platform-ai-sdk-pro.ai-sdk-pro.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro,http://localhost:3000"
   }
 }
