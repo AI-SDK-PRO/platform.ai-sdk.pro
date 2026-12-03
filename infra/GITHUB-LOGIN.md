@@ -4,7 +4,34 @@ This service is for all visitors, not only the operator. The homepage has a Log 
 
 App: https://github.com/apps/ai-sdk-pro. Configure the GitHub App to permit installation on **any account** when offering it to external users; a private/only-owner installation setting will not support their repository imports. Repository Contents Read-only and Metadata Read-only, plus account Email addresses Read-only, are sufficient for the current login/import functionality. Read-only limits modification of source; it does not limit the number of users. Broader write/admin permissions are unnecessary for this release even if the operator enabled them. The GitHub consent screen is authoritative.
 
-The OAuth callback is `https://ai-sdk.pro/api/auth/callback/github`. It is not `/api/github/webhook`. This release imports on an authenticated user's explicit action and has no webhook receiver; leave webhook Active disabled. No fake webhook acknowledgment or deployment event handler is supplied.
+The OAuth callback is `https://ai-sdk.pro/api/auth/callback/github`. It handles sign-in only; it is separate from the deployment webhook.
+
+## GitHub App deployment webhook
+
+The Cloudflare Worker currently serves `ai-sdk.pro` and `www.ai-sdk.pro`. Use this canonical Payload URL:
+
+```text
+https://ai-sdk.pro/api/github/webhook
+```
+
+Configure the GitHub App webhook with:
+
+- **Active:** enabled
+- **Content type:** `application/json`
+- **SSL verification:** enabled
+- **Secret:** the same random value as the production runtime secret `GITHUB_DEPLOY_WEBHOOK_SECRET`
+- **Events:** Pushes and Pull requests
+
+Do not paste a hand-written JSON body into GitHub. GitHub generates the event payload. The route verifies the HMAC from the original raw bytes using `X-Hub-Signature-256`, checks `X-GitHub-Delivery` for a UUID, and selects the event using `X-GitHub-Event`.
+
+The current receiver accepts:
+
+- `push`: a non-deleted branch push with a valid, non-zero 40-character commit SHA; the branch comes from `ref` and the SHA from `after`.
+- `pull_request`: actions `opened`, `synchronize`, or `reopened`, with valid branch and commit data. Only same-repository pull requests are accepted; fork pull requests are ignored.
+
+Tags, branch deletions, closed/edited pull requests, fork pull requests, and unsupported event types do not create deployment intake records. A valid event is recorded only when an enabled project matches both the GitHub App installation and repository. Pushes to the configured production branch target production; other accepted pushes and pull requests target preview slots.
+
+Receiving a webhook records an intake row; it does not by itself run a customer build. The deployment queue consumer/build worker must be configured and running for intake rows to become jobs. See [Project deployment](./PROJECT-DEPLOYMENT.md). The endpoint also requires the `0007_deployment_intake.sql` migration and database access.
 
 Runtime credentials are the GitHub App Client ID/Client Secret, an app-specific random Better Auth secret, and a Neon role scoped to `aisdk_pro`. Never use the task's GitHub connector token or infrastructure/AI keys as website OAuth credentials. The existing `neon_auth` schema is not modified. A migration owner must apply `apps/web/migrations/0001_platform.sql` explicitly; the app role is not an administrative migration role. `platform:migrate` runs the committed additive SQL in a transaction and needs an owner connection for migrations, not the runtime app DSN.
 
