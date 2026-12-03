@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Thai } from "next/font/google";
 import { RootProvider } from "fumadocs-ui/provider/next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const appSans = IBM_Plex_Sans_Thai({
@@ -68,6 +69,7 @@ export default function RootLayout({
         >
           {children}
         </RootProvider>
+        <Analytics />
       </body>
     </html>
   );
