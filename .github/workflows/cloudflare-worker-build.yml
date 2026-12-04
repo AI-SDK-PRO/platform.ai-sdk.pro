@@ -3,19 +3,32 @@ name: Cloudflare Worker build (no deployment)
 on:
   workflow_dispatch:
   push:
-    branches: [cloudflare-platform-ai-sdk-pro-ratelimit]
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - "apps/agent-worker/**"
+      - "packages/**"
+      - "infra/cloudflare-platform/**"
+      - "package.json"
+      - "bun.lock"
+      - "bun.lockb"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - ".github/workflows/cloudflare-worker-build.yml"
   pull_request:
     branches: [main]
     paths:
       - "apps/web/**"
-      - "packages/sdk/**"
-      - "packages/ui/**"
+      - "apps/agent-worker/**"
+      - "packages/**"
+      - "infra/cloudflare-platform/**"
       - "package.json"
       - "bun.lock"
-      - "package-lock.json"
-      - "infra/cloudflare-platform/src/**"
-      - "infra/cloudflare-platform/wrangler.jsonc"
-      - "infra/cloudflare-platform/package.json"
+      - "bun.lockb"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
       - ".github/workflows/cloudflare-worker-build.yml"
 
 concurrency:

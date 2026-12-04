@@ -2,19 +2,10 @@ name: Platform validation (no deployment)
 
 on:
   push:
-    branches:
-      - main
-      - feat/platform-phases-0-6-20261117
-      - feat/unified-deploy-workspace-20261117
-      - feat/platform-native-account-registration-20261117
-      - feat/flags-sdk-vercel-blob-20261117
-      - feat/free-three-project-public-deploy-20261117
-      - cloudflare-platform-ai-sdk-pro-ratelimit
-      - fix/github-actions-bun-ci-20261118
-
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read

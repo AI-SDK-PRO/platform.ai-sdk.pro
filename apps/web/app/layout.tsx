@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_Thai } from "next/font/google";
 import "@aisdkpro/ui/styles.css";
 import { Analytics } from "@vercel/analytics/next";
+import AmplitudeInit from "../components/AmplitudeInit";
 import GoogleMapsQuotaGuard from "../components/GoogleMapsQuotaGuard";
 import SessionActivity from "../components/SessionActivity";
 import {
@@ -54,6 +55,7 @@ export default function RootLayout({
             __html: JSON.stringify(websiteStructuredData),
           }}
         />
+        <AmplitudeInit />
         <GoogleMapsQuotaGuard />
         <SessionActivity>{children}</SessionActivity>
         <Analytics />

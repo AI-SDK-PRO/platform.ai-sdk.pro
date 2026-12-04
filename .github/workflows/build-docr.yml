@@ -1,20 +1,10 @@
-name: Build platform image for DigitalOcean Container Registry
+name: Legacy DigitalOcean image build (manual only)
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "Dockerfile"
-      - "apps/web/**"
-      - "packages/**"
-      - "infra/**"
-      - "package.json"
-      - "bun.lock"
-      - ".github/workflows/build-docr.yml"
   workflow_dispatch:
     inputs:
       publish:
-        description: Push the image to DigitalOcean Container Registry (requires DIGITALOCEAN_ACCESS_TOKEN)
+        description: Push the legacy image to DigitalOcean Container Registry
         type: boolean
         required: true
         default: false
@@ -28,7 +18,7 @@ concurrency:
 
 jobs:
   image:
-    name: Build Docker image (publish only when selected)
+    name: Build legacy Docker image (publish only when selected)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
