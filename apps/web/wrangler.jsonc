@@ -20,16 +20,6 @@
   "unsafe": {
     "bindings": [
       {
-        "name": "ai_earch_binding",
-        "type": "ai_search",
-        "instance_name": "old-shape-49bd"
-      },
-      {
-        "name": "ai-sdk-pro",
-        "type": "ai_search",
-        "instance_name": "old-shape-49bd"
-      },
-      {
         "name": "container_sdk_pro",
         "type": "service",
         "service": "container",
@@ -148,10 +138,19 @@
   ],
   "previews": {},
   "vars": {
-
     "APP_ORIGINS": "https://platform-ai-sdk-pro.ai-sdk-pro.workers.dev,https://ai-sdk.pro,https://www.ai-sdk.pro",
     "BYOK_ONLY": "true",
     "BLOB_UPLOADS_ENABLED": "false",
     "PLATFORM_DEPLOY_ORIGIN": "https://aisdkpro-platform-api-staging.ai-sdk-pro.workers.dev"
-  }
+  },
+  "ai_search": [
+    {
+      "binding": "ai_earch_binding",
+      "instance_name": "old-shape-49bd"
+    },
+    {
+      "binding": "ai-sdk-pro",
+      "instance_name": "old-shape-49bd"
+    }
+  ]
 }
