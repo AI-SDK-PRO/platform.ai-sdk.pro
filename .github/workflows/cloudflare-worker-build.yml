@@ -1,4 +1,4 @@
-name: Cloudflare Worker build (no deployment)
+name: Cloudflare Worker build 
 
 on:
   workflow_dispatch:
