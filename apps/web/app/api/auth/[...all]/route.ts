@@ -38,8 +38,14 @@ async function handle(request: Request, context: Context) {
   if (!isAllowedAuthEndpoint(request.method, path)) return jsonError("Unsupported authentication operation.", 404);
   if (request.method === "POST" && !isTrustedMutationOrigin(request)) return jsonError("Invalid request origin.", 403);
   try {
-    if (path === "callback/google" || path === "callback/github") {
-      return await toNextJsHandler(getAuth())[request.method as "GET" | "POST"](request);
+    if (path === "callback/google" || path === "callback/github" || path === "github/callback") {
+      const callbackRequest = path === "github/callback"
+        ? new Request(new URL("/api/auth/callback/github" + new URL(request.url).search, request.url), {
+            method: request.method,
+            headers: request.headers,
+          })
+        : request;
+      return await toNextJsHandler(getAuth())[request.method as "GET" | "POST"](callbackRequest);
     }
     if (path === "get-session") {
       const session = await getAuth().api.getSession({ headers: request.headers, query: { disableRefresh: true } });
