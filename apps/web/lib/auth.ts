@@ -16,6 +16,7 @@ const AUTH_ENDPOINTS = new Set([
   "POST request-password-reset", "POST reset-password",
   "GET callback/google", "POST callback/google",
   "GET callback/github", "POST callback/github",
+  "GET github/callback",
 ]);
 
 export function isAllowedAuthEndpoint(method: string, path: string) {
@@ -38,6 +39,9 @@ export function createPlatformAuth() {
   const productionGoogleRedirect = secureCookies
     ? process.env.GOOGLE_REDIRECT_URI?.trim() || `${config.baseURL}/api/auth/callback/google`
     : undefined;
+  const productionGitHubRedirect = secureCookies
+    ? `${config.baseURL}/api/auth/github/callback`
+    : undefined;
   return betterAuth({
     appName: "ai-sdk.pro",
     baseURL: config.baseURL,
@@ -59,6 +63,7 @@ export function createPlatformAuth() {
             github: {
               clientId: config.githubClientId,
               clientSecret: config.githubClientSecret,
+              ...(productionGitHubRedirect ? { redirectURI: productionGitHubRedirect } : {}),
             },
           }
         : {}),
